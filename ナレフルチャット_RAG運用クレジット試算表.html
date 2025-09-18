@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ナレフルチャット RAG運用クレジット試算表</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .summary {
+            background-color: #f2f7fb;
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .summary h2 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        .summary ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .summary li {
+            margin-bottom: 8px;
+        }
+        .summary code {
+            background-color: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        thead th {
+            background-color: #6c757d;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tbody tr:hover {
+            background-color: #e9ecef;
+        }
+        .numeric {
+            text-align: right;
+        }
+        .status {
+            text-align: center;
+            font-weight: bold;
+        }
+        .fits {
+            color: #1e8449;
+            /* background-color: #e8f5e9; */
+        }
+        .exceeds {
+            color: #c0392b;
+            /* background-color: #fdedec; */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>ナレフルチャット RAG運用クレジット試算表</h1>
+
+        <div class="summary">
+            <h2>試算の前提条件</h2>
+            <ul>
+                <li><strong>保有クレジット:</strong> 4,000 クレジット (4,000万文字相当)</li>
+                <li><strong>月間利用回数:</strong> 6,000回 (300ユーザー × 20営業日 × 1回/日)</li>
+                <li><strong>1回あたりの文字数 (RAG想定):</strong>
+                    <ul>
+                        <li>通常入力: 100文字 (0.01クレジット)</li>
+                        <li>ファイル読込入力: 15,000文字 (1.5クレジット)</li>
+                        <li>出力: 1,000文字 (0.1クレジット)</li>
+                    </ul>
+                </li>
+                <li><strong>算出式:</strong>
+                    <ul>
+                        <li><code>クレジット/回 = (1.5 + 0.01) × 入力係数 + 0.1 × 出力係数</code></li>
+                        <li><code>月間クレジット = クレジット/回 × 6,000</code></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>モデル名</th>
+                    <th>入力係数</th>
+                    <th>出力係数</th>
+                    <th>クレジット/回</th>
+                    <th>月間消費(6,000回)</th>
+                    <th>保有4,000比</th>
+                    <th>判定</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 4000クレジットに収まるモデル -->
+                <tr><td>GPT-5 mini</td><td class="numeric">0.09</td><td class="numeric">0.72</td><td class="numeric">0.208</td><td class="numeric">1,247.4</td><td class="numeric">31.2%</td><td class="status fits">収まる</td></tr>
+                <tr><td>GPT-5 nano</td><td class="numeric">0.02</td><td class="numeric">0.15</td><td class="numeric">0.045</td><td class="numeric">271.2</td><td class="numeric">6.8%</td><td class="status fits">収まる</td></tr>
+                <tr><td>GPT-4.1 mini</td><td class="numeric">0.15</td><td class="numeric">0.60</td><td class="numeric">0.287</td><td class="numeric">1,719.0</td><td class="numeric">43.0%</td><td class="status fits">収まる</td></tr>
+                <tr><td>GPT-4.1 nano</td><td class="numeric">0.04</td><td class="numeric">0.16</td><td class="numeric">0.076</td><td class="numeric">458.4</td><td class="numeric">11.5%</td><td class="status fits">収まる</td></tr>
+                <tr><td>GPT 4o-mini</td><td class="numeric">0.05</td><td class="numeric">0.20</td><td class="numeric">0.096</td><td class="numeric">573.0</td><td class="numeric">14.3%</td><td class="status fits">収まる</td></tr>
+                <tr><td>Gemini 2.5 Flash (拡張思考/標準)</td><td class="numeric">0.11</td><td class="numeric">0.92</td><td class="numeric">0.258</td><td class="numeric">1,548.6</td><td class="numeric">38.7%</td><td class="status fits">収まる</td></tr>
+                <tr><td>Gemini 2.5 Flash-Lite (拡張思考/標準)</td><td class="numeric">0.04</td><td class="numeric">0.16</td><td class="numeric">0.076</td><td class="numeric">458.4</td><td class="numeric">11.5%</td><td class="status fits">収まる</td></tr>
+                <tr><td>Gemini 2.0 Flash</td><td class="numeric">0.04</td><td class="numeric">0.16</td><td class="numeric">0.076</td><td class="numeric">458.4</td><td class="numeric">11.5%</td><td class="status fits">収まる</td></tr>
+                <tr><td>Grok 3 Mini</td><td class="numeric">0.11</td><td class="numeric">0.19</td><td class="numeric">0.185</td><td class="numeric">1,110.6</td><td class="numeric">27.8%</td><td class="status fits">収まる</td></tr>
+                <tr><td>Sonar</td><td class="numeric">0.36</td><td class="numeric">0.36</td><td class="numeric">0.580</td><td class="numeric">3,477.6</td><td class="numeric">86.9%</td><td class="status fits">収まる</td></tr>
+                <!-- 4000クレジットを超えるモデル -->
+                <tr><td>GPT-5 (拡張思考/標準)</td><td class="numeric">0.45</td><td class="numeric">3.60</td><td class="numeric">1.040</td><td class="numeric">6,237.0</td><td class="numeric">155.9%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>OpenAI o3</td><td class="numeric">0.72</td><td class="numeric">2.88</td><td class="numeric">1.375</td><td class="numeric">8,251.2</td><td class="numeric">206.3%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>OpenAI o4-mini</td><td class="numeric">0.40</td><td class="numeric">1.60</td><td class="numeric">0.764</td><td class="numeric">4,584.0</td><td class="numeric">114.6%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>GPT-4.1</td><td class="numeric">0.72</td><td class="numeric">2.88</td><td class="numeric">1.375</td><td class="numeric">8,251.2</td><td class="numeric">206.3%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>GPT-4o (241120)</td><td class="numeric">0.90</td><td class="numeric">3.60</td><td class="numeric">1.719</td><td class="numeric">10,314.0</td><td class="numeric">257.9%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>ChatGPT-4o (Latest)</td><td class="numeric">1.80</td><td class="numeric">5.40</td><td class="numeric">3.258</td><td class="numeric">19,548.0</td><td class="numeric">488.7%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>OpenAI o3-pro</td><td class="numeric">7.20</td><td class="numeric">28.80</td><td class="numeric">13.752</td><td class="numeric">82,512.0</td><td class="numeric">2,062.8%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Deep Research (o3)</td><td class="numeric">3.60</td><td class="numeric">14.40</td><td class="numeric">6.876</td><td class="numeric">41,256.0</td><td class="numeric">1,031.4%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Deep Research (o4-mini)</td><td class="numeric">0.72</td><td class="numeric">2.88</td><td class="numeric">1.375</td><td class="numeric">8,251.2</td><td class="numeric">206.3%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Claude Opus 4.1 / 4 (各)</td><td class="numeric">5.40</td><td class="numeric">27.00</td><td class="numeric">10.854</td><td class="numeric">65,124.0</td><td class="numeric">1,628.1%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Claude Sonnet 4 / 3.7 / 3.5 (各)</td><td class="numeric">1.08</td><td class="numeric">5.40</td><td class="numeric">2.171</td><td class="numeric">13,024.8</td><td class="numeric">325.6%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Gemini 2.5 Pro</td><td class="numeric">0.54</td><td class="numeric">4.32</td><td class="numeric">1.247</td><td class="numeric">7,484.4</td><td class="numeric">187.1%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Gemini 1.5 Pro-002</td><td class="numeric">0.54</td><td class="numeric">2.16</td><td class="numeric">1.031</td><td class="numeric">6,188.4</td><td class="numeric">154.7%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Grok 4 / 3</td><td class="numeric">1.08</td><td class="numeric">5.40</td><td class="numeric">2.171</td><td class="numeric">13,024.8</td><td class="numeric">325.6%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Sonar Deep Research</td><td class="numeric">1.08</td><td class="numeric">2.88</td><td class="numeric">1.919</td><td class="numeric">11,512.8</td><td class="numeric">287.8%</td><td class="status exceeds">超過</td></tr>
+                <tr><td>Sonar Pro (多検索/標準検索)</td><td class="numeric">1.08</td><td class="numeric">5.40</td><td class="numeric">2.171</td><td class="numeric">13,024.8</td><td class="numeric">325.6%</td><td class="status exceeds">超過</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
